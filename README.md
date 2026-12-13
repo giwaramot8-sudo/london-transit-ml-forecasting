@@ -4,7 +4,7 @@
 
 This study examines TfL journey-planner time estimates for journeys recorded from five Greater London logistics and industrial hubs to residential postcode districts. The current preserved dataset contains 4,931 records across five hubs and 100 residential postcode districts. The regression target is `scheduled_transit_mins`.
 
-The project focuses on analysing and predicting the recorded hub-to-residential journey times. These are journey-planner estimates, not observed passenger journey outcomes.
+The project examines potential public transport accessibility between logistics employment locations and residential postcode areas. It compares models for estimating TfL planned journey times. The dataset does not identify actual employees, their home addresses or their commuting behaviour, and it does not measure completed passenger journeys.
 
 The main notebook is [01_tfl_data_collection.ipynb](01_tfl_data_collection.ipynb). Its executed version is [outputs/01_tfl_data_collection_executed.ipynb](outputs/01_tfl_data_collection_executed.ipynb).
 
@@ -26,32 +26,32 @@ The five timetable dates represent Monday, Wednesday, Friday, Saturday and Sunda
 ## Data sources and methodology
 
 - **Transport for London (TfL) Unified API — Journey Results:** [API documentation](https://push-api-nile.tfl.gov.uk/swagger/ui/index.html).
-- **Geographic reference:** GB postcode outward-code centroids via [pgeocode](https://pypi.org/project/pgeocode/).
+- **Geographic reference:** GB postcode outward-code centroids accessed through [pgeocode](https://pypi.org/project/pgeocode/), using its GeoNames-based geographic reference data. These are approximate outward-code-level locations, not ONS Postcode Directory coordinates or individual residential addresses.
 
-The original extraction was run on **22 November 2026** for prospective timetable dates from 23 to 29 November 2026. It queried five hubs, 100 residential postcode districts and six departure windows. The original notebook output records 5,000 requests and 4,931 returned journey records.
+The original extraction was run on **22 November 2026** for prospective timetable dates from 23 to 29 November 2026. It queried five hubs, 100 residential postcode districts and six departure windows. The original notebook output records 5,000 requests and 4,931 returned journey records. The five dates are intended journey dates supplied to the planner; they are not dates on which completed passenger journeys were observed.
 
-The preserved journey durations were taken from the TfL Journey Planner response. The raw extraction records each logistics hub as the origin and each residential postcode as the destination. These are journey-planner estimates, not observed passenger journey outcomes.
+The preserved journey durations were taken from the TfL Journey Planner response. The raw extraction records each logistics hub as the origin and each residential postcode as the destination. The original field `actual_transit_mins` was renamed `scheduled_transit_mins` in the cleaned dataset to describe its meaning more accurately; the rename does not change the values. The durations are planner estimates, not observed passenger journey outcomes.
 
 ## Rebuilding the cleaned dataset from the original extraction
 
-The repository CSV is the cleaned version of the original 4,931-row extraction. It is not a fresh API pull. The original extraction used the file name `real_uk_transit_dataset.csv`; the subsequent manual Colab processing calculated the outward-code distance proxy and saved a completed intermediate file.
+The repository CSV is the cleaned version of the original 4,931-row extraction. It is not a fresh API pull. The original extraction is committed in the repository root as `real_uk_transit_dataset_COMPLETE.csv`. The subsequent Colab processing calculated the outward-code distance proxy; the preparation script documents the transformation into the cleaned dataset.
 
 The transformation is now captured in [`scripts/prepare_tfl_dataset.py`](scripts/prepare_tfl_dataset.py). It:
 
 1. Reads the original extraction columns (`query_date`, `dispatch_slot`, `origin_hub_id`, `origin_postcode`, `destination_postcode` and `actual_transit_mins`).
 2. Renames these to the research schema, including `scheduled_transit_mins` for the TfL journey-planner duration.
 3. Calculates `circuity_adjusted_km` from GeoNames outward-code centroids using the Haversine formula and the 1.28 circuity factor.
-4. Excludes `freeflow_drive_mins`, `num_transit_legs`, `transit_modes` and `active_disruption`.
+4. Excludes `freeflow_drive_mins`, `num_transit_legs`, `transit_modes` and `active_disruption` from the cleaned modelling table.
 5. Checks the 4,931-row count, five hubs, 100 destination postcodes, five timetable dates, six departure windows and duplicate journey keys before writing the cleaned CSV.
 
 Run it from the repository root:
 
 ```bash
 pip install pandas numpy pgeocode
-python scripts/prepare_tfl_dataset.py --input real_uk_transit_dataset_COMPLETE.csv --output london_hub_accessibility_dataset.csv
+python scripts/prepare_tfl_dataset.py
 ```
 
-**Source-file note:** The original file from the 22 November 2026 Colab extraction is now committed in the repository root as `real_uk_transit_dataset_COMPLETE.csv`. The transformation command above uses this original file to generate `london_hub_accessibility_dataset.csv`. The script does not make new TfL API requests and does not fabricate or alter journey durations.
+**Source-file note:** The original file from the 22 November 2026 Colab extraction is committed in the repository root as `real_uk_transit_dataset_COMPLETE.csv`. The default script command reads this file and generates `london_hub_accessibility_dataset.csv`. The script does not make new TfL API requests or fabricate or alter journey durations.
 
 ## Dataset description and validation
 
@@ -70,13 +70,14 @@ The committed cleaned dataset contains:
 | Scheduled duration range | 18–146 minutes |
 | Circuity-adjusted distance range | 3.16–59.60 km |
 
-The output contains `circuity_adjusted_km` and `scheduled_transit_mins`. The distance feature is an outward-code centroid distance proxy, not a measured road or public-transport network distance.
+The output contains `circuity_adjusted_km` and `scheduled_transit_mins`. The distance feature is an outward-code centroid distance proxy, not a measured road or public-transport network distance. The 100 residential postcode locations are geographic sample points, not verified employee home addresses. The study therefore discusses potential workforce accessibility rather than actual employee commuting or freight accessibility.
 
 ## Target and predictor variables
 
 - **Target:** `scheduled_transit_mins`
-- **Predictors:** `circuity_adjusted_km`, `hub_name`, `worker_outward_code`, `time_window`, `departure_hour`, `day_of_week` and `is_weekend`.
-- **Excluded:** `freeflow_drive_mins`, `num_transit_legs`, `transit_modes` and `active_disruption`.
+- **Core predictors:** `circuity_adjusted_km`, `hub_name`, `worker_outward_code`, `time_window` and `day_of_week`.
+- **Retained for descriptive checks, not used in the core predictor set:** `departure_hour` (represented by `time_window`) and `is_weekend` (derivable from `day_of_week`).
+- **Excluded from the cleaned modelling table:** `freeflow_drive_mins`, `num_transit_legs`, `transit_modes` and `active_disruption`.
 
 No regression models are trained in the data-preparation notebook.
 
