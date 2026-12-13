@@ -49,8 +49,8 @@ jobs:
           PY
       - name: Commit executed notebook and validated dataset
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "giwaramot8-sudo"
+          git config user.email "giwaramot8@gmail.com"
           git add outputs/01_tfl_data_collection_executed.ipynb london_hub_accessibility_dataset.csv
           if git diff --cached --quiet; then
             echo "No generated changes to commit."
