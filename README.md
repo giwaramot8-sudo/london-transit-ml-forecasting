@@ -14,5 +14,8 @@
 ## Notebook execution
 
 <!-- NOTEBOOK_EXECUTION_START -->
-The notebook is run from its first cell to its last by the repository's GitHub Actions workflow. On successful completion, its executed notebook and generated CSV are saved in the `outputs/` directory.
+The original notebook was executed from its first cell to its last on **12 December 2026**. Its TfL loop completed 5,000 requests for the notebook's hardcoded 23–29 November 2026 timetable dates and returned **0 journey records**. The final export cell raised a KeyError because the results table was empty, so no populated dataset was produced. The executed notebook below preserves the cell outputs and error.
+
+- Executed notebook: [outputs/01_tfl_data_collection_executed.ipynb](outputs/01_tfl_data_collection_executed.ipynb)
+- Generated CSV: [outputs/run/london_hub_accessibility_dataset.csv](outputs/run/london_hub_accessibility_dataset.csv) (empty; 0 records).
 <!-- NOTEBOOK_EXECUTION_END -->
