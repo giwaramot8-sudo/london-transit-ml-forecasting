@@ -67,6 +67,9 @@ def main():
     duration = pd.to_numeric(raw["actual_transit_mins"], errors="coerce")
     if dates.isna().any() or duration.isna().any() or (duration <= 0).any():
         raise ValueError("Invalid extraction dates or scheduled journey durations.")
+    if not np.isclose(duration, np.round(duration)).all():
+        raise ValueError("The original TfL duration values are expected to be whole minutes.")
+    duration = duration.astype(int)
 
     # Explicit selection drops OSRM/free-flow and post-routing fields.
     cleaned = pd.DataFrame({
