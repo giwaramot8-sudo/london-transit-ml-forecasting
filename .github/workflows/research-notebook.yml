@@ -10,6 +10,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: research-notebook-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   execute-notebook:
     runs-on: ubuntu-latest
@@ -52,5 +56,6 @@ jobs:
             echo "No generated changes to commit."
           else
             git commit -m "Execute research data collection notebook"
-            git push
+            git pull --rebase origin main
+            git push origin HEAD:main
           fi
