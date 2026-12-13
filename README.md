@@ -1,8 +1,10 @@
-# Comparative Analysis of Machine Learning Regression Models for Public Transport Workforce Accessibility to Greater London Logistics Hubs
+# Predicting Public Transport Journey Times Between Greater London Logistics Hubs and Residential Areas: A Comparative Machine Learning Study
 
 ## Project overview
 
-This study examines public-transport journey-planner time estimates in the context of workforce accessibility to five Greater London logistics and industrial hubs. The regression target is `scheduled_transit_mins`.
+This study examines TfL journey-planner time estimates for journeys recorded from five Greater London logistics and industrial hubs to residential postcode districts. The current preserved dataset contains 4,931 records across five hubs and 100 residential postcode districts. The regression target is `scheduled_transit_mins`.
+
+The project focuses on analysing and predicting the recorded hub-to-residential journey times. These are journey-planner estimates, not observed passenger journey outcomes.
 
 The main notebook is [01_tfl_data_collection.ipynb](01_tfl_data_collection.ipynb). Its executed version is [outputs/01_tfl_data_collection_executed.ipynb](outputs/01_tfl_data_collection_executed.ipynb).
 
@@ -16,6 +18,7 @@ The main notebook is [01_tfl_data_collection.ipynb](01_tfl_data_collection.ipynb
 | Departure windows | 06:30, 08:30, 12:30, 15:30, 17:45 and 22:00 |
 | Original extraction requests | 5,000 |
 | Extracted journey records | 4,931 |
+| Journey direction in the preserved dataset | Logistics hub to residential postcode district |
 | Target | `scheduled_transit_mins` |
 
 The five timetable dates represent Monday, Wednesday, Friday, Saturday and Sunday. Tuesday and Thursday are not part of the preserved sample.
@@ -27,7 +30,7 @@ The five timetable dates represent Monday, Wednesday, Friday, Saturday and Sunda
 
 The original extraction was run on **22 November 2026** for prospective timetable dates from 23 to 29 November 2026. It queried five hubs, 100 residential postcode districts and six departure windows. The original notebook output records 5,000 requests and 4,931 returned journey records.
 
-The journey durations were taken from the TfL Journey Planner response. They are scheduled journey-planner estimates, not observed passenger journey outcomes.
+The preserved journey durations were taken from the TfL Journey Planner response. The raw extraction records each logistics hub as the origin and each residential postcode as the destination. These are journey-planner estimates, not observed passenger journey outcomes.
 
 ## Rebuilding the cleaned dataset from the original extraction
 
