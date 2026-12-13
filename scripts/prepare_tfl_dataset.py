@@ -18,14 +18,14 @@ def outward(postcode):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--input", type=Path, default=Path("real_uk_transit_dataset.csv"))
+    parser.add_argument("--input", type=Path, default=Path("real_uk_transit_dataset_COMPLETE.csv"))
     parser.add_argument("--output", type=Path, default=Path("london_hub_accessibility_dataset.csv"))
     args = parser.parse_args()
 
     if not args.input.exists():
         raise FileNotFoundError(
             f"Original extraction not found: {args.input}. "
-            "Place real_uk_transit_dataset.csv in the repository root or pass --input."
+            "Place real_uk_transit_dataset_COMPLETE.csv in the repository root or pass --input."
         )
 
     raw = pd.read_csv(args.input)
@@ -66,7 +66,7 @@ def main():
     dates = pd.to_datetime(raw["query_date"], errors="coerce")
     duration = pd.to_numeric(raw["actual_transit_mins"], errors="coerce")
     if dates.isna().any() or duration.isna().any() or (duration <= 0).any():
-        raise ValueError("Invalid extraction dates or scheduled journey durations.")
+        raise ValueError("Invalid extraction dates or TfL planned journey-time estimates.")
     if not np.isclose(duration, np.round(duration)).all():
         raise ValueError("The original TfL duration values are expected to be whole minutes.")
     duration = duration.astype(int)
