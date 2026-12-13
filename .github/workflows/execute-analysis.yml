@@ -1,22 +1,20 @@
-name: Execute transit regression notebook
+name: Execute original TfL data collection notebook
 
 on:
   push:
     branches: [main]
     paths:
-      - "notebooks/02_london_transit_model_analysis.ipynb"
-      - "scripts/update_readme_results.py"
+      - "01_tfl_data_collection.ipynb"
       - ".github/workflows/execute-analysis.yml"
-      - "london_hub_accessibility_dataset.csv"
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  execute-analysis:
+  execute-notebook:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 120
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -26,39 +24,71 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install analysis dependencies
+      - name: Install notebook execution dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install numpy pandas scikit-learn matplotlib joblib nbformat nbclient nbconvert ipykernel
+          python -m pip install nbconvert ipykernel pandas matplotlib
 
-      - name: Execute notebook
+      - name: Execute the original notebook from first cell to last
         run: |
-          mkdir -p outputs
-          jupyter nbconvert --to notebook --execute notebooks/02_london_transit_model_analysis.ipynb \
-            --output 02_london_transit_model_analysis_executed.ipynb \
+          mkdir -p outputs/run
+          jupyter nbconvert --to notebook --execute 01_tfl_data_collection.ipynb \
+            --output 01_tfl_data_collection_executed.ipynb \
             --output-dir outputs \
-            --ExecutePreprocessor.timeout=2400 \
+            --ExecutePreprocessor.cwd=outputs/run \
+            --ExecutePreprocessor.timeout=5400 \
             --ExecutePreprocessor.kernel_name=python3
 
-      - name: Update README with measured results
-        run: python scripts/update_readme_results.py
+      - name: Update README with a brief execution note
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from datetime import datetime, timezone
+          import pandas as pd
 
-      - name: Commit executed outputs and README results
+          csv_path = Path("outputs/run/london_hub_accessibility_dataset.csv")
+          notebook_path = Path("outputs/01_tfl_data_collection_executed.ipynb")
+          if not notebook_path.exists():
+              raise FileNotFoundError(notebook_path)
+          if not csv_path.exists():
+              raise FileNotFoundError(csv_path)
+
+          row_count = len(pd.read_csv(csv_path))
+          executed_at = datetime.now(timezone.utc).strftime("%d %B %Y")
+          section = (
+              "The original notebook was executed from its first cell to its last on "
+              f"**{executed_at}**. It runs the notebook's postcode geocoding and TfL "
+              "journey-data requests.\n\n"
+              f"- Executed notebook: [outputs/01_tfl_data_collection_executed.ipynb]"
+              "(outputs/01_tfl_data_collection_executed.ipynb)\n"
+              f"- Generated dataset: [outputs/run/london_hub_accessibility_dataset.csv]"
+              "(outputs/run/london_hub_accessibility_dataset.csv) "
+              f"({row_count:,} records)."
+          )
+          readme_path = Path("README.md")
+          readme = readme_path.read_text(encoding="utf-8")
+          start = "<!-- NOTEBOOK_EXECUTION_START -->"
+          end = "<!-- NOTEBOOK_EXECUTION_END -->"
+          before, remainder = readme.split(start, 1)
+          _, after = remainder.split(end, 1)
+          readme_path.write_text(
+              before + start + "\n" + section + "\n" + end + after,
+              encoding="utf-8"
+          )
+          PY
+
+      - name: Commit the executed notebook and generated dataset
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add outputs/ README.md
-          if ! git diff --cached --quiet; then
-            git commit -m "Add executed transit model results"
-            git push
-          else
-            echo "No generated changes to commit."
-          fi
+          git commit -m "Save executed TfL data collection notebook and outputs"
+          git push
 
-      - name: Upload generated outputs as a downloadable artifact
+      - name: Upload executed notebook and dataset
         uses: actions/upload-artifact@v4
         with:
-          name: london-transit-model-execution
+          name: tfl-data-collection-execution
           path: outputs/
           if-no-files-found: error
           retention-days: 30
