@@ -1,4 +1,4 @@
-# Predicting Public Transport Journey Times Between Greater London Logistics Hubs and Residential Areas: A Comparative Machine Learning Study
+# A Comparative Machine Learning Study of Public Transport Journey Times from Greater London Logistics Hubs to Residential Areas
 
 ## Project overview
 
