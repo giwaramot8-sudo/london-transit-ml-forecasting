@@ -35,10 +35,10 @@ jobs:
           jupyter nbconvert --to notebook --execute 01_tfl_data_collection.ipynb \
             --output 01_tfl_data_collection_executed.ipynb \
             --output-dir outputs \
-            --ExecutePreprocessor.cwd=outputs/run \
             --ExecutePreprocessor.timeout=5400 \
             --ExecutePreprocessor.allow_errors=True \
             --ExecutePreprocessor.kernel_name=python3
+          mv london_hub_accessibility_dataset.csv outputs/run/london_hub_accessibility_dataset.csv
 
       - name: Update README with a brief execution note
         run: |
