@@ -1,0 +1,56 @@
+name: Research notebook execution
+
+on:
+  push:
+    paths:
+      - "01_tfl_data_collection.ipynb"
+      - ".github/workflows/research-notebook.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  execute-notebook:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      TFL_APP_ID: ${{ secrets.TFL_APP_ID }}
+      TFL_APP_KEY: ${{ secrets.TFL_APP_KEY }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy pandas requests pgeocode nbformat nbclient ipykernel
+      - name: Execute notebook sequentially
+        run: |
+          python - <<'PY'
+          import nbformat
+          from nbclient import NotebookClient
+          source_path = "01_tfl_data_collection.ipynb"
+          output_path = "outputs/01_tfl_data_collection_executed.ipynb"
+          notebook = nbformat.read(source_path, as_version=4)
+          client = NotebookClient(notebook, timeout=3600, kernel_name="python3", allow_errors=False)
+          client.execute()
+          nbformat.write(notebook, output_path)
+          print(f"Executed {len(notebook.cells)} cells and saved {output_path}")
+          PY
+      - name: Commit executed notebook and validated dataset
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add outputs/01_tfl_data_collection_executed.ipynb london_hub_accessibility_dataset.csv
+          if git diff --cached --quiet; then
+            echo "No generated changes to commit."
+          else
+            git commit -m "Execute research data collection notebook"
+            git push
+          fi
