@@ -2,7 +2,7 @@
 
 ## Project overview
 
-This study examines public-transport journey-planner time estimates in the context of workforce accessibility to five Greater London logistics and industrial hubs. The regression target is \`scheduled_transit_mins\`.
+This study examines public-transport journey-planner time estimates in the context of workforce accessibility to five Greater London logistics and industrial hubs. The regression target is `scheduled_transit_mins`.
 
 The main notebook is [01_tfl_data_collection.ipynb](01_tfl_data_collection.ipynb). Its executed version is [outputs/01_tfl_data_collection_executed.ipynb](outputs/01_tfl_data_collection_executed.ipynb).
 
@@ -16,7 +16,7 @@ The main notebook is [01_tfl_data_collection.ipynb](01_tfl_data_collection.ipynb
 | Departure windows | 06:30, 08:30, 12:30, 15:30, 17:45 and 22:00 |
 | Original extraction requests | 5,000 |
 | Extracted journey records | 4,931 |
-| Target | \`scheduled_transit_mins\` |
+| Target | `scheduled_transit_mins` |
 
 The five timetable dates represent Monday, Wednesday, Friday, Saturday and Sunday. Tuesday and Thursday are not part of the preserved sample.
 
@@ -31,24 +31,24 @@ The journey durations were taken from the TfL Journey Planner response. They are
 
 ## Rebuilding the cleaned dataset from the original extraction
 
-The repository CSV is the cleaned version of the original 4,931-row extraction. It is not a fresh API pull. The original extraction used the file name \`real_uk_transit_dataset.csv\`; the subsequent manual Colab processing calculated the outward-code distance proxy and saved a completed intermediate file.
+The repository CSV is the cleaned version of the original 4,931-row extraction. It is not a fresh API pull. The original extraction used the file name `real_uk_transit_dataset.csv`; the subsequent manual Colab processing calculated the outward-code distance proxy and saved a completed intermediate file.
 
-The transformation is now captured in [\`scripts/prepare_tfl_dataset.py\`](scripts/prepare_tfl_dataset.py). It:
+The transformation is now captured in [`scripts/prepare_tfl_dataset.py`](scripts/prepare_tfl_dataset.py). It:
 
-1. Reads the original extraction columns (\`query_date\`, \`dispatch_slot\`, \`origin_hub_id\`, \`origin_postcode\`, \`destination_postcode\` and \`actual_transit_mins\`).
-2. Renames these to the research schema, including \`scheduled_transit_mins\` for the TfL journey-planner duration.
-3. Calculates \`circuity_adjusted_km\` from GeoNames outward-code centroids using the Haversine formula and the 1.28 circuity factor.
-4. Excludes \`freeflow_drive_mins\`, \`num_transit_legs\`, \`transit_modes\` and \`active_disruption\`.
+1. Reads the original extraction columns (`query_date`, `dispatch_slot`, `origin_hub_id`, `origin_postcode`, `destination_postcode` and `actual_transit_mins`).
+2. Renames these to the research schema, including `scheduled_transit_mins` for the TfL journey-planner duration.
+3. Calculates `circuity_adjusted_km` from GeoNames outward-code centroids using the Haversine formula and the 1.28 circuity factor.
+4. Excludes `freeflow_drive_mins`, `num_transit_legs`, `transit_modes` and `active_disruption`.
 5. Checks the 4,931-row count, five hubs, 100 destination postcodes, five timetable dates, six departure windows and duplicate journey keys before writing the cleaned CSV.
 
 Run it from the repository root:
 
-\`\`\`bash
+```bash
 pip install pandas numpy pgeocode
 python scripts/prepare_tfl_dataset.py --input real_uk_transit_dataset.csv --output london_hub_accessibility_dataset.csv
-\`\`\`
+```
 
-**Source-file note:** \`real_uk_transit_dataset.csv\`, the original file downloaded from the 22 November Colab extraction, is not currently committed to this repository. Keep `real_uk_transit_dataset.csv` (or the later `real_uk_transit_dataset_COMPLETE.csv`, if available) in the repository root or pass its location using \`--input\`. The script does not make new TfL API requests and does not fabricate or alter journey durations.
+**Source-file note:** `real_uk_transit_dataset.csv`, the original file downloaded from the 22 November Colab extraction, is not currently committed to this repository. Keep `real_uk_transit_dataset.csv` (or the later `real_uk_transit_dataset_COMPLETE.csv`, if available) in the repository root or pass its location using `--input`. The script does not make new TfL API requests and does not fabricate or alter journey durations.
 
 ## Dataset description and validation
 
@@ -67,13 +67,13 @@ The committed cleaned dataset contains:
 | Scheduled duration range | 18–146 minutes |
 | Circuity-adjusted distance range | 3.16–59.60 km |
 
-The output contains \`circuity_adjusted_km\` and \`scheduled_transit_mins\`. The distance feature is an outward-code centroid distance proxy, not a measured road or public-transport network distance.
+The output contains `circuity_adjusted_km` and `scheduled_transit_mins`. The distance feature is an outward-code centroid distance proxy, not a measured road or public-transport network distance.
 
 ## Target and predictor variables
 
-- **Target:** \`scheduled_transit_mins\`
-- **Predictors:** \`circuity_adjusted_km\`, \`hub_name\`, \`worker_outward_code\`, \`time_window\`, \`departure_hour\`, \`day_of_week\` and \`is_weekend\`.
-- **Excluded:** \`freeflow_drive_mins\`, \`num_transit_legs\`, \`transit_modes\` and \`active_disruption\`.
+- **Target:** `scheduled_transit_mins`
+- **Predictors:** `circuity_adjusted_km`, `hub_name`, `worker_outward_code`, `time_window`, `departure_hour`, `day_of_week` and `is_weekend`.
+- **Excluded:** `freeflow_drive_mins`, `num_transit_legs`, `transit_modes` and `active_disruption`.
 
 No regression models are trained in the data-preparation notebook.
 
@@ -86,14 +86,14 @@ The November 2026 timetable dates are now in the past. The live TfL Journey Plan
 ### Local Jupyter
 
 1. Clone the repository.
-2. Install notebook dependencies: \`pip install numpy pandas requests pgeocode nbformat nbclient\`.
-3. Open \`01_tfl_data_collection.ipynb\` and run all cells from top to bottom.
+2. Install notebook dependencies: `pip install numpy pandas requests pgeocode nbformat nbclient`.
+3. Open `01_tfl_data_collection.ipynb` and run all cells from top to bottom.
 
 ### Google Colab
 
-1. Open \`01_tfl_data_collection.ipynb\` in Colab.
+1. Open `01_tfl_data_collection.ipynb` in Colab.
 2. Run all cells from top to bottom.
 3. The original November timetable dates are not queried again. The notebook audits the saved cleaned CSV.
 
-The executed notebook with saved outputs and execution counts is committed at [\`outputs/01_tfl_data_collection_executed.ipynb\`](outputs/01_tfl_data_collection_executed.ipynb).
+The executed notebook with saved outputs and execution counts is committed at [`outputs/01_tfl_data_collection_executed.ipynb`](outputs/01_tfl_data_collection_executed.ipynb).
 
