@@ -25,37 +25,92 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
         with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Sync with latest main
+        run: |
+          git fetch origin main
+          git reset --hard FETCH_HEAD
+
+      - name: Record source notebook version
+        id: source
+        run: |
+          echo "sha=$(git rev-parse HEAD:01_tfl_data_collection.ipynb)" >> "$GITHUB_OUTPUT"
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           python -m pip install numpy pandas requests pgeocode nbformat nbclient ipykernel
+
       - name: Execute notebook sequentially
         run: |
           python - <<'PY'
           import nbformat
           from nbclient import NotebookClient
+
           source_path = "01_tfl_data_collection.ipynb"
           output_path = "outputs/01_tfl_data_collection_executed.ipynb"
           notebook = nbformat.read(source_path, as_version=4)
-          client = NotebookClient(notebook, timeout=3600, kernel_name="python3", allow_errors=False)
+          client = NotebookClient(
+              notebook,
+              timeout=3600,
+              kernel_name="python3",
+              allow_errors=False,
+          )
           client.execute()
           nbformat.write(notebook, output_path)
           print(f"Executed {len(notebook.cells)} cells and saved {output_path}")
           PY
+
+      - name: Preserve generated files
+        run: |
+          mkdir -p /tmp/research-generated/outputs
+          cp outputs/01_tfl_data_collection_executed.ipynb /tmp/research-generated/outputs/
+          cp london_hub_accessibility_dataset.csv /tmp/research-generated/
+
       - name: Commit executed notebook and validated dataset
+        env:
+          SOURCE_SHA: ${{ steps.source.outputs.sha }}
         run: |
           git config user.name "giwaramot8-sudo"
           git config user.email "giwaramot8@gmail.com"
-          git add outputs/01_tfl_data_collection_executed.ipynb london_hub_accessibility_dataset.csv
-          if git diff --cached --quiet; then
-            echo "No generated changes to commit."
-          else
+
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard FETCH_HEAD
+
+            latest_source_sha="$(git rev-parse HEAD:01_tfl_data_collection.ipynb)"
+            if [ "$latest_source_sha" != "$SOURCE_SHA" ]; then
+              echo "The source notebook changed during execution."
+              echo "Skipping stale generated files; the newer source commit will trigger its own run."
+              exit 0
+            fi
+
+            mkdir -p outputs
+            cp /tmp/research-generated/outputs/01_tfl_data_collection_executed.ipynb outputs/
+            cp /tmp/research-generated/london_hub_accessibility_dataset.csv .
+
+            git add outputs/01_tfl_data_collection_executed.ipynb london_hub_accessibility_dataset.csv
+            if git diff --cached --quiet; then
+              echo "No generated changes to commit."
+              exit 0
+            fi
+
             git commit -m "Execute research data collection notebook"
-            git pull --rebase origin main
-            git push origin HEAD:main
-          fi
+            if git push origin HEAD:main; then
+              echo "Generated notebook and dataset committed successfully."
+              exit 0
+            fi
+
+            echo "Push attempt $attempt was rejected because main moved; retrying from the latest main."
+          done
+
+          echo "Could not push generated files after three attempts."
+          exit 1
