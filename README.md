@@ -85,6 +85,7 @@ No regression models are trained in the data-preparation notebook.
 
 The November 2026 timetable dates are now in the past. The live TfL Journey Planner API is not treated as a way to reproduce the original historical pull. The cleaned dataset therefore remains based on the saved 22 November extraction, and the transformation script makes that processing reproducible when the original CSV is available.
 
+The original extraction code was not retained, so its query log and timetable version cannot be shown; this is reported as a limitation.
 ## Notebook execution
 
 ### Local Jupyter
@@ -99,5 +100,5 @@ The November 2026 timetable dates are now in the past. The live TfL Journey Plan
 2. Run all cells from top to bottom.
 3. The original November timetable dates are not queried again. The notebook audits the saved cleaned CSV.
 
-The synchronised notebook copy is committed at [`outputs/01_tfl_data_collection_executed.ipynb`](outputs/01_tfl_data_collection_executed.ipynb). It must be run from top to bottom after these methodology updates so its execution outputs and counts correspond to the corrected code.
+The executed notebook is committed at [`outputs/01_tfl_data_collection_executed.ipynb`](outputs/01_tfl_data_collection_executed.ipynb). It runs from top to bottom without errors, verifies the cleaned dataset against the original extraction row by row, and reports: READY FOR MODELLING. The model comparison follows in `02_model_comparison.ipynb`.
 
