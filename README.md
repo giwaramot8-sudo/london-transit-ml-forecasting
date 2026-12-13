@@ -16,7 +16,27 @@
 
 <!-- MODEL_RESULTS_START -->
 
-The modelling notebook is ready to execute. GitHub Actions runs it on updates to the notebook, model script, or dataset, then commits the executed notebook, metrics, predictions, diagnostic plot, and measured results below.
+## Model execution results
+
+The modelling notebook was executed against the repository dataset. The test split holds out complete hub–postcode-district–time-window groups rather than randomly separating repeated timetable rows.
+
+**Best model by MAE:** Extra trees — MAE **5.13 minutes**, RMSE **7.04 minutes**, R² **0.883**.
+
+| Model | MAE (minutes) | RMSE (minutes) | R² |
+|---|---:|---:|---:|
+| Extra trees | 5.13 | 7.04 | 0.883 |
+| HistGradientBoosting | 5.53 | 7.06 | 0.882 |
+| Random forest | 5.56 | 7.57 | 0.865 |
+| Ridge regression | 6.98 | 9.00 | 0.809 |
+| Linear regression | 7.01 | 9.06 | 0.806 |
+| Mean baseline | 16.89 | 20.58 | -0.000 |
+
+Executed notebook: [outputs/02_london_transit_model_analysis_executed.ipynb](outputs/02_london_transit_model_analysis_executed.ipynb)  
+Metrics: [outputs/model_metrics.csv](outputs/model_metrics.csv)  
+Held-out predictions: [outputs/test_predictions.csv](outputs/test_predictions.csv)  
+Diagnostic plot: [outputs/actual_vs_predicted.png](outputs/actual_vs_predicted.png)
+
+_Metrics describe this dataset and group-based holdout split; they are not a guarantee of live or future timetable accuracy._
 
 <!-- MODEL_RESULTS_END -->
 
