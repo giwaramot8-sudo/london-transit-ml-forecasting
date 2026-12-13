@@ -45,10 +45,10 @@ Run it from the repository root:
 
 ```bash
 pip install pandas numpy pgeocode
-python scripts/prepare_tfl_dataset.py --input real_uk_transit_dataset.csv --output london_hub_accessibility_dataset.csv
+python scripts/prepare_tfl_dataset.py --input real_uk_transit_dataset_COMPLETE.csv --output london_hub_accessibility_dataset.csv
 ```
 
-**Source-file note:** `real_uk_transit_dataset.csv`, the original file downloaded from the 22 November Colab extraction, is not currently committed to this repository. Keep `real_uk_transit_dataset.csv` (or the later `real_uk_transit_dataset_COMPLETE.csv`, if available) in the repository root or pass its location using `--input`. The script does not make new TfL API requests and does not fabricate or alter journey durations.
+**Source-file note:** The original file from the 22 November 2026 Colab extraction is now committed in the repository root as `real_uk_transit_dataset_COMPLETE.csv`. The transformation command above uses this original file to generate `london_hub_accessibility_dataset.csv`. The script does not make new TfL API requests and does not fabricate or alter journey durations.
 
 ## Dataset description and validation
 
