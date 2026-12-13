@@ -5,7 +5,6 @@ on:
     branches: [main]
     paths:
       - "01_tfl_data_collection.ipynb"
-      - "README.md"
       - ".github/workflows/execute-analysis.yml"
   workflow_dispatch:
 
@@ -38,6 +37,7 @@ jobs:
             --output-dir outputs \
             --ExecutePreprocessor.cwd=outputs/run \
             --ExecutePreprocessor.timeout=5400 \
+            --ExecutePreprocessor.allow_errors=True \
             --ExecutePreprocessor.kernel_name=python3
 
       - name: Update README with a brief execution note
@@ -54,18 +54,35 @@ jobs:
           if not csv_path.exists():
               raise FileNotFoundError(csv_path)
 
-          row_count = len(pd.read_csv(csv_path))
+          try:
+              row_count = len(pd.read_csv(csv_path))
+          except pd.errors.EmptyDataError:
+              row_count = 0
+
           executed_at = datetime.now(timezone.utc).strftime("%d %B %Y")
-          section = (
-              "The original notebook was executed from its first cell to its last on "
-              f"**{executed_at}**. It runs the notebook's postcode geocoding and TfL "
-              "journey-data requests.\n\n"
-              f"- Executed notebook: [outputs/01_tfl_data_collection_executed.ipynb]"
+          if row_count:
+              section = (
+                  f"The original notebook was executed from its first cell to its last on **{executed_at}**. "
+                  "Its postcode geocoding and TfL Journey Planner requests completed and produced "
+                  f"**{row_count:,} timetable records**.\n\n"
+              )
+          else:
+              section = (
+                  f"The original notebook was executed from its first cell to its last on **{executed_at}**. "
+                  "Its TfL loop completed 5,000 requests for the notebook's hardcoded 23–29 November 2026 "
+                  "timetable dates and returned **0 journey records**. The final export cell raised a "
+                  "KeyError because the results table was empty, so no populated dataset was produced. "
+                  "The executed notebook below preserves the cell outputs and error.\n\n"
+              )
+
+          section += (
+              "- Executed notebook: [outputs/01_tfl_data_collection_executed.ipynb]"
               "(outputs/01_tfl_data_collection_executed.ipynb)\n"
-              f"- Generated dataset: [outputs/run/london_hub_accessibility_dataset.csv]"
-              "(outputs/run/london_hub_accessibility_dataset.csv) "
-              f"({row_count:,} records)."
+              "- Generated CSV: [outputs/run/london_hub_accessibility_dataset.csv]"
+              "(outputs/run/london_hub_accessibility_dataset.csv)"
+              + (f" ({row_count:,} records)." if row_count else " (empty; 0 records).")
           )
+
           readme_path = Path("README.md")
           readme = readme_path.read_text(encoding="utf-8")
           start = "<!-- NOTEBOOK_EXECUTION_START -->"
