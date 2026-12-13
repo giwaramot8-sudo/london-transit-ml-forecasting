@@ -99,5 +99,5 @@ The November 2026 timetable dates are now in the past. The live TfL Journey Plan
 2. Run all cells from top to bottom.
 3. The original November timetable dates are not queried again. The notebook audits the saved cleaned CSV.
 
-The executed notebook with saved outputs and execution counts is committed at [`outputs/01_tfl_data_collection_executed.ipynb`](outputs/01_tfl_data_collection_executed.ipynb).
+The synchronised notebook copy is committed at [`outputs/01_tfl_data_collection_executed.ipynb`](outputs/01_tfl_data_collection_executed.ipynb). It must be run from top to bottom after these methodology updates so its execution outputs and counts correspond to the corrected code.
 
