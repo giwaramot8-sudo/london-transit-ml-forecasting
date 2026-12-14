@@ -25,10 +25,10 @@ The five timetable dates represent Monday, Wednesday, Friday, Saturday and Sunda
 
 ## Data sources and methodology
 
-- **Transport for London (TfL) Unified API — Journey Results:** [API documentation](https://push-api-nile.tfl.gov.uk/swagger/ui/index.html).
+- **Transport for London (TfL) Unified API — Journey Results:** [API documentation](https://api.tfl.gov.uk).
 - **Geographic reference:** GB postcode outward-code centroids accessed through [pgeocode](https://pypi.org/project/pgeocode/), using its GeoNames-based geographic reference data. These are approximate outward-code-level locations, not ONS Postcode Directory coordinates or individual residential addresses.
 
-The original extraction was run on **22 November 2026** for prospective timetable dates from 23 to 29 November 2026. It queried five hubs, 100 residential postcode districts and six departure windows. The original notebook output records 5,000 requests and 4,931 returned journey records. The five dates are intended journey dates supplied to the planner; they are not dates on which completed passenger journeys were observed.
+The original extraction was run on **22 November 2026** for prospective timetable dates from 23 to 29 November 2026. It queried five hubs, 100 residential postcode districts and six departure windows. The study design specifies 5,000 requests (see the design check in notebook 01); the saved extraction contains 4,931 journey records. The five dates are intended journey dates supplied to the planner; they are not dates on which completed passenger journeys were observed.
 
 The preserved journey durations were taken from the TfL Journey Planner response. The raw extraction records each logistics hub as the origin and each residential postcode as the destination. The original field `actual_transit_mins` was renamed `scheduled_transit_mins` in the cleaned dataset to describe its meaning more accurately; the rename does not change the values. The durations are planner estimates, not observed passenger journey outcomes.
 
@@ -47,7 +47,7 @@ The transformation is now captured in [`scripts/prepare_tfl_dataset.py`](scripts
 Run it from the repository root:
 
 ```bash
-pip install pandas numpy pgeocode
+pip install -r requirements.txt
 python scripts/prepare_tfl_dataset.py
 ```
 
@@ -91,7 +91,7 @@ The original extraction code was not retained, so its query log and timetable ve
 ### Local Jupyter
 
 1. Clone the repository.
-2. Install notebook dependencies: `pip install numpy pandas requests pgeocode nbformat nbclient`.
+2. Install notebook dependencies: `pip install -r requirements.txt`.
 3. Open `01_tfl_data_collection.ipynb` and run all cells from top to bottom.
 
 ### Google Colab
