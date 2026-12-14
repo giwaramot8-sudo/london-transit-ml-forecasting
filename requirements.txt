@@ -1,0 +1,10 @@
+numpy
+pandas
+requests
+pgeocode
+nbformat
+nbclient
+ipykernel
+jupyter
+scikit-learn
+matplotlib
