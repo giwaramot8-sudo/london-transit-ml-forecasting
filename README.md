@@ -102,3 +102,11 @@ The original extraction code was not retained, so its query log and timetable ve
 
 The executed notebook is committed at [`outputs/01_tfl_data_collection_executed.ipynb`](outputs/01_tfl_data_collection_executed.ipynb). It runs from top to bottom without errors, verifies the cleaned dataset against the original extraction row by row, and reports: READY FOR MODELLING. The model comparison follows in `02_model_comparison.ipynb`.
 
+## How the executed notebook was produced
+
+`outputs/01_tfl_data_collection_executed.ipynb` was generated automatically by
+the GitHub Actions workflow `.github/workflows/research-notebook.yml`. The
+workflow runs `01_tfl_data_collection.ipynb` from top to bottom with nbclient on
+Python 3.11 and commits the output under the repository owner's name. The latest
+run was on 14 December 2026. It made no new TfL requests: it audits the saved
+22 November 2026 extraction.
