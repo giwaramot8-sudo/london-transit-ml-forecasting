@@ -6,7 +6,11 @@ This study examines TfL journey-planner time estimates for journeys recorded fro
 
 The project examines potential public transport accessibility between logistics employment locations and residential postcode areas. It compares models for estimating TfL planned journey times. The dataset does not identify actual employees, their home addresses or their commuting behaviour, and it does not measure completed passenger journeys.
 
-The main notebook is [01_tfl_data_collection.ipynb](01_tfl_data_collection.ipynb). Its executed version is [outputs/01_tfl_data_collection_executed.ipynb](outputs/01_tfl_data_collection_executed.ipynb).
+The repository contains three notebooks:
+
+1. [00_original_tfl_collection.ipynb](00_original_tfl_collection.ipynb): the original notebook that collected the journey times from TfL. It is kept as a record and should not be run again.
+2. [01_tfl_data_collection.ipynb](01_tfl_data_collection.ipynb): checks the saved data. Its executed version is [outputs/01_tfl_data_collection_executed.ipynb](outputs/01_tfl_data_collection_executed.ipynb).
+3. [02_model_comparison.ipynb](02_model_comparison.ipynb): compares the four models and contains the results.
 
 ## Research scope
 
@@ -28,7 +32,7 @@ The five timetable dates represent Monday, Wednesday, Friday, Saturday and Sunda
 - **Transport for London (TfL) Unified API — Journey Results:** [API documentation](https://api.tfl.gov.uk).
 - **Geographic reference:** GB postcode outward-code centroids accessed through [pgeocode](https://pypi.org/project/pgeocode/), using its GeoNames-based geographic reference data. These are approximate outward-code-level locations, not ONS Postcode Directory coordinates or individual residential addresses.
 
-The original extraction was run on **22 November 2026** for prospective timetable dates from 23 to 29 November 2026. It queried five hubs, 100 residential postcode districts and six departure windows. The study design specifies 5,000 requests (see the design check in notebook 01); the saved extraction contains 4,931 journey records. The five dates are intended journey dates supplied to the planner; they are not dates on which completed passenger journeys were observed.
+The original extraction was run on **21 November 2026** for prospective timetable dates from 23 to 29 November 2026. It queried five hubs, 100 residential postcode districts and six departure windows. The study design specifies 5,000 requests (see the design check in notebook 01); the saved extraction contains 4,931 journey records. The five dates are intended journey dates supplied to the planner; they are not dates on which completed passenger journeys were observed.
 
 The preserved journey durations were taken from the TfL Journey Planner response. The raw extraction records each logistics hub as the origin and each residential postcode as the destination. The original field `actual_transit_mins` was renamed `scheduled_transit_mins` in the cleaned dataset to describe its meaning more accurately; the rename does not change the values. The durations are planner estimates, not observed passenger journey outcomes.
 
@@ -51,7 +55,7 @@ pip install -r requirements.txt
 python scripts/prepare_tfl_dataset.py
 ```
 
-**Source-file note:** The original file from the 22 November 2026 Colab extraction is committed in the repository root as `real_uk_transit_dataset_COMPLETE.csv`. The default script command reads this file and generates `london_hub_accessibility_dataset.csv`. The script does not make new TfL API requests or fabricate or alter journey durations.
+**Source-file note:** The original file from the 21 November 2026 Colab extraction is committed in the repository root as `real_uk_transit_dataset_COMPLETE.csv`. The default script command reads this file and generates `london_hub_accessibility_dataset.csv`. The script does not make new TfL API requests or fabricate or alter journey durations.
 
 ## Dataset description and validation
 
@@ -83,9 +87,14 @@ No regression models are trained in the data-preparation notebook.
 
 ## Historical timetable limitation
 
-The November 2026 timetable dates are now in the past. The live TfL Journey Planner API is not treated as a way to reproduce the original historical pull. The cleaned dataset therefore remains based on the saved 22 November extraction, and the transformation script makes that processing reproducible when the original CSV is available.
+The November 2026 timetable dates are now in the past. The live TfL Journey Planner API is not treated as a way to reproduce the original historical pull. The cleaned dataset therefore remains based on the saved 21 November extraction, and the transformation script makes that processing reproducible when the original CSV is available.
 
-The original extraction code was not retained, so its query log and timetable version cannot be shown; this is reported as a limitation.
+The original extraction code is kept in [`00_original_tfl_collection.ipynb`](00_original_tfl_collection.ipynb). Its saved output shows 5,000 requests and 4,931 saved journeys. It did not record a reason for each of the 69 requests without a journey, and the TfL timetable version was not saved; both are reported as limitations.
+
+**Date note:** the run times saved in the original notebook show that the extraction ran on 21 November 2026. Some notes in `01_tfl_data_collection.ipynb` and `scripts/prepare_tfl_dataset.py` still say 22 November. The data are the same.
+
+**OSRM note:** the original notebook tried to get road distances from OSRM, but no OSRM values were used. `road_distance_km` and `freeflow_drive_mins` in the raw file were calculated afterwards from the Haversine distance multiplied by 1.28, and a fixed speed of 28 km/h.
+
 ## Notebook execution
 
 ### Local Jupyter
@@ -109,4 +118,4 @@ the GitHub Actions workflow `.github/workflows/research-notebook.yml`. The
 workflow runs `01_tfl_data_collection.ipynb` from top to bottom with nbclient on
 Python 3.11 and commits the output under the repository owner's name. The latest
 run was on 14 December 2026. It made no new TfL requests: it audits the saved
-22 November 2026 extraction.
+21 November 2026 extraction.
