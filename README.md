@@ -6,11 +6,12 @@ This study examines TfL journey-planner time estimates for journeys recorded fro
 
 The project examines potential public transport accessibility between logistics employment locations and residential postcode areas. It compares models for estimating TfL planned journey times. The dataset does not identify actual employees, their home addresses or their commuting behaviour, and it does not measure completed passenger journeys.
 
-The repository contains three notebooks:
+The repository contains four notebooks:
 
 1. [00_original_tfl_collection.ipynb](00_original_tfl_collection.ipynb): the original notebook that collected the journey times from TfL. It is kept as a record and should not be run again.
 2. [01_tfl_data_collection.ipynb](01_tfl_data_collection.ipynb): checks the saved data. Its executed version is [outputs/01_tfl_data_collection_executed.ipynb](outputs/01_tfl_data_collection_executed.ipynb).
 3. [02_model_comparison.ipynb](02_model_comparison.ipynb): compares the four models and contains the results.
+4. [03_further_checks.ipynb](03_further_checks.ipynb): runs the further checks reported in Chapter 4 and Appendix C. It uses cv_folds.csv.
 
 ## Research scope
 
@@ -89,7 +90,7 @@ No regression models are trained in the data-preparation notebook.
 
 The November 2026 timetable dates are now in the past. The live TfL Journey Planner API is not treated as a way to reproduce the original historical pull. The cleaned dataset therefore remains based on the saved 21 November extraction, and the transformation script makes that processing reproducible when the original CSV is available.
 
-The original extraction code is kept in [`00_original_tfl_collection.ipynb`](00_original_tfl_collection.ipynb). Its saved output shows 5,000 requests and 4,931 saved journeys. It did not record a reason for each of the 69 requests without a journey, and the TfL timetable version was not saved; both are reported as limitations.
+The original extraction code is kept in [`00_original_tfl_collection.ipynb`](00_original_tfl_collection.ipynb). Its saved output shows 5,000 requests and 4,931 saved journeys. It did not record a reason for each of the 69 requests without a journey, and the TfL timetable version was not saved;both are limitations of the data.
 
 **Date note:** the run times saved in the original notebook show that the extraction ran on 21 November 2026. Some notes in `01_tfl_data_collection.ipynb` and `scripts/prepare_tfl_dataset.py` still say 22 November. The data are the same.
 
