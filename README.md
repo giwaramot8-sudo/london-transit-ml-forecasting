@@ -33,6 +33,8 @@ The five timetable dates represent Monday, Wednesday, Friday, Saturday and Sunda
 - **Transport for London (TfL) Unified API — Journey Results:** [API documentation](https://api.tfl.gov.uk).
 - **Geographic reference:** GB postcode outward-code centroids accessed through [pgeocode](https://pypi.org/project/pgeocode/), using its GeoNames-based geographic reference data. These are approximate outward-code-level locations, not ONS Postcode Directory coordinates or individual residential addresses.
 
+Journeys were requested between the centre points of postcode districts, not from the exact hub addresses. Journey times may therefore differ from those starting at the actual sites. Three hub–district pairs (Park Royal–NW10, Croydon–CR0 and Barking–IG11) had the same start and end point, which probably explains 30 of the 69 missing journeys.
+
 The original extraction was run on **21 November 2026** for prospective timetable dates from 23 to 29 November 2026. It queried five hubs, 100 residential postcode districts and six departure windows. The study design specifies 5,000 requests (see the design check in notebook 01); the saved extraction contains 4,931 journey records. The five dates are intended journey dates supplied to the planner; they are not dates on which completed passenger journeys were observed.
 
 The preserved journey durations were taken from the TfL Journey Planner response. The raw extraction records each logistics hub as the origin and each residential postcode as the destination. The original field `actual_transit_mins` was renamed `scheduled_transit_mins` in the cleaned dataset to describe its meaning more accurately; the rename does not change the values. The durations are planner estimates, not observed passenger journey outcomes.
@@ -90,9 +92,7 @@ No regression models are trained in the data-preparation notebook.
 
 The November 2026 timetable dates are now in the past. The live TfL Journey Planner API is not treated as a way to reproduce the original historical pull. The cleaned dataset therefore remains based on the saved 21 November extraction, and the transformation script makes that processing reproducible when the original CSV is available.
 
-The original extraction code is kept in [`00_original_tfl_collection.ipynb`](00_original_tfl_collection.ipynb). Its saved output shows 5,000 requests and 4,931 saved journeys. It did not record a reason for each of the 69 requests without a journey, and the TfL timetable version was not saved;both are limitations of the data.
-
-**Date note:** the run times saved in the original notebook show that the extraction ran on 21 November 2026. Some notes in `01_tfl_data_collection.ipynb` and `scripts/prepare_tfl_dataset.py` still say 22 November. The data are the same.
+The original extraction code is kept in [`00_original_tfl_collection.ipynb`](00_original_tfl_collection.ipynb). Its saved output shows 5,000 requests and 4,931 saved journeys. It did not record a reason for each of the 69 requests without a journey, and the TfL timetable version was not saved; both are limitations of the data.
 
 **OSRM note:** the original notebook tried to get road distances from OSRM, but no OSRM values were used. `road_distance_km` and `freeflow_drive_mins` in the raw file were calculated afterwards from the Haversine distance multiplied by 1.28, and a fixed speed of 28 km/h.
 
@@ -118,5 +118,5 @@ The executed notebook is committed at [`outputs/01_tfl_data_collection_executed.
 the GitHub Actions workflow `.github/workflows/research-notebook.yml`. The
 workflow runs `01_tfl_data_collection.ipynb` from top to bottom with nbclient on
 Python 3.11 and commits the output under the repository owner's name. The latest
-run was on 14 December 2026. It made no new TfL requests: it audits the saved
+run was on 28 December 2026. It made no new TfL requests: it audits the saved
 21 November 2026 extraction.
